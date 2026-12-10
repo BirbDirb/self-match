@@ -259,16 +259,36 @@
     results.jedi = r;
     document.getElementById('step-jedi').classList.remove('on');
     document.getElementById('step-done').classList.add('on');
-    document.querySelector('.done').textContent = '';
-    document.getElementById('panel-jedi').classList.add('hidden');
-    const el = document.createElement('section');
-    el.className = 'panel';
-    const mScore = results.master.score.toFixed(1).replace(/\.0$/, '');
-    const jScore = results.jedi.score.toFixed(1).replace(/\.0$/, '');
-    const match = Math.round((1 - Math.abs(results.master.score - results.jedi.score) / 4) * 100);
-    const ok = match >= 50;
+    // Keep both answered panels visible (Master + Jedi results shown separately),
+    // then append the comparison table below them.
+    if (document.getElementById('panel-match')) document.getElementById('panel-match').remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'panel-match';
+    wrap.innerHTML =
+      '<section class="panel">' +
+        '<div class="panel-head"><h2>Self-Match result</h2><span class="tag">Done</span></div>' +
+        '<table class="match-table">' +
+          '<thead><tr><th>Statement</th><th>Master</th><th>Jedi</th><th></th></tr></thead>' +
+          '<tbody>' + rowsHtml() + '</tbody>' +
+          '<tfoot><tr><td>Total</td><td>' + mScore() + '</td><td>' + jScore() + '</td><td>' +
+            '<span class="matchpct" style="color:' + (matchOk() ? 'var(--yes)' : 'var(--no)') + ';text-shadow:0 0 ' + (matchOk() ? '14px rgba(52,211,153,0.6)' : '14px rgba(248,113,113,0.6)') + '">' + matchPct() + '%</span></td></tr></tfoot>' +
+        '</table>' +
+        '<div class="summary" style="border-top:none">' +
+          '<div class="verdict"><b>Master: ' + mScore() + ' · Jedi: ' + jScore() + '</b><br>' +
+            (matchOk() ? 'In sync — you see the session the same way.' : 'Out of sync — compare the “—” rows together.') +
+            '<br>' + verdictText((results.master.score + results.jedi.score) / 2) + '</div>' +
+        '</div>' +
+      '</section>';
+    document.getElementById('panel-jedi').after(wrap);
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
-    const rows = statements.map(function (s, i) {
+  function mScore() { return results.master.score.toFixed(1).replace(/\.0$/, ''); }
+  function jScore() { return results.jedi.score.toFixed(1).replace(/\.0$/, ''); }
+  function matchPct() { return Math.round((1 - Math.abs(results.master.score - results.jedi.score) / 4) * 100); }
+  function matchOk() { return matchPct() >= 50; }
+  function rowsHtml() {
+    return statements.map(function (s, i) {
       const m = results.master.values[i];
       const j = results.jedi.values[i];
       const agreed = m === j;
@@ -278,22 +298,7 @@
         '<td class="' + (j === 0 ? 'yes' : j === 1 ? 'somewhat' : 'no') + '">' + valueToLabel(j) + '</td>' +
         '<td>' + (agreed ? '✓' : '—') + '</td></tr>';
     }).join('');
-
-    el.innerHTML =
-      '<div class="panel-head"><h2>Self-Match result</h2><span class="tag">Done</span></div>' +
-      '<table class="match-table">' +
-        '<thead><tr><th>Statement</th><th>Master</th><th>Jedi</th><th></th></tr></thead>' +
-        '<tbody>' + rows + '</tbody>' +
-        '<tfoot><tr><td>Total</td><td>' + mScore + '</td><td>' + jScore + '</td><td>' +
-          '<span class="matchpct" style="color:' + (ok ? 'var(--yes)' : 'var(--no)') + ';text-shadow:0 0 ' + (ok ? '14px rgba(52,211,153,0.6)' : '14px rgba(248,113,113,0.6)') + '">' + match + '%</span></td></tr></tfoot>' +
-      '</table>' +
-      '<div class="summary" style="border-top:none">' +
-        '<div class="verdict"><b>Master: ' + mScore + ' · Jedi: ' + jScore + '</b><br>' +
-          (ok ? 'In sync — you see the session the same way.' : 'Out of sync — compare the “—” rows together.') +
-          '<br>' + verdictText((results.master.score + results.jedi.score) / 2) + '</div>' +
-      '</div>';
-    document.getElementById('panel-master').after(el);
-  });
+  }
 
   document.querySelector('.footer').insertAdjacentHTML('beforebegin', '<p class="done"></p>');
 })();
