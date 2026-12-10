@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Self-Match — Student / Teacher</title>
-<meta name="description" content="Self-match: a quick student self-evaluation with Yes / Somewhat / No sliders for focus, task-keeping, distraction control, and tangent control.">
+<title>Self-Match — Master &amp; Jedi</title>
+<meta name="description" content="Self-match: a guided student/teacher self-evaluation — Master first, then Jedi — with Yes / Somewhat / No sliders for focus, task-keeping, distraction control, and tangent control.">
 <style>
   :root {
     --bg: #0d1117;
@@ -15,6 +15,7 @@
     --somewhat: #facc15;
     --no: #f87171;
     --border: #2a3340;
+    --accent: #5eead4;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -24,33 +25,31 @@
     min-height: 100vh;
     padding: 36px 20px;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; }
-  header { text-align: center; margin-bottom: 22px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
   h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: -0.02em; }
   .sub { color: var(--muted); margin-top: 5px; font-size: 0.9rem; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+
+  .steps { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .steps span { padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px; }
+  .steps span.on { color: var(--text); border-color: var(--accent); box-shadow: 0 0 10px rgba(94,234,212,0.25); }
+
   .panel {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 18px;
-    padding: 18px;
+    padding: 20px 18px;
     box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
-  .panel-head {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 12px;
-  }
-  .panel-head h2 { font-size: 1.05rem; letter-spacing: 0.01em; }
+  .panel + .panel { margin-top: 16px; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  .panel-head h2 { font-size: 1.05rem; }
   .panel-head .tag { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; }
-  .field label {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-    font-weight: 600; font-size: 0.92rem; margin-bottom: 9px;
-  }
+
+  .field label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; font-size: 0.92rem; margin-bottom: 9px; }
   .val { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
   .field[data-state="yes"] .val { color: var(--yes); }
   .field[data-state="somewhat"] .val { color: var(--somewhat); }
@@ -74,41 +73,67 @@
   .field[data-state="yes"] input[type="range"] { --blade: var(--yes); --glow: rgba(52,211,153,0.55); }
   .field[data-state="no"] input[type="range"] { --blade: var(--no); --glow: rgba(248,113,113,0.55); }
   .field[data-state="somewhat"] input[type="range"] { --blade: var(--somewhat); --glow: rgba(250,204,21,0.55); }
-
-  /* hilt */
   input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 30px; height: 22px;
-    border-radius: 6px;
-    background:
-      linear-gradient(180deg, #4b5563 0%, #2b3442 45%, #171d26 100%);
+    -webkit-appearance: none; appearance: none;
+    width: 30px; height: 22px; border-radius: 6px;
+    background: linear-gradient(180deg, #4b5563 0%, #2b3442 45%, #171d26 100%);
     border: 1px solid #5b6a7d;
-    box-shadow:
-      0 0 0 3px #0b0f14,
-      0 0 12px var(--glow),
-      inset 0 1px 0 rgba(255,255,255,0.35);
+    box-shadow: 0 0 0 3px #0b0f14, 0 0 12px var(--glow), inset 0 1px 0 rgba(255,255,255,0.35);
     cursor: grab;
   }
   input[type="range"]::-moz-range-thumb {
-    width: 30px; height: 22px;
-    border-radius: 6px;
+    width: 30px; height: 22px; border-radius: 6px;
     background: linear-gradient(180deg, #4b5563 0%, #2b3442 45%, #171d26 100%);
     border: 1px solid #5b6a7d;
     box-shadow: 0 0 0 3px #0b0f14, 0 0 12px var(--glow), inset 0 1px 0 rgba(255,255,255,0.35);
     cursor: grab;
   }
   input[type="range"]::-moz-range-track { height: 8px; border-radius: 999px; background: transparent; }
+  input[type="range"]:disabled { cursor: not-allowed; opacity: 0.75; }
 
   .ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.68rem; letter-spacing: 0.04em; margin-top: 6px; }
 
   .summary { border-top: 1px solid var(--border); padding-top: 14px; text-align: center; }
   .score { font-size: clamp(1.7rem, 4vw, 2.2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
   .score .unit { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
-  .bar { height: 9px; border-radius: 999px; background: #202834; overflow: hidden; margin: 10px auto 10px; max-width: 200px; }
+  .bar { height: 9px; border-radius: 999px; background: #202834; overflow: hidden; margin: 10px auto; max-width: 200px; }
   .bar > div { height: 100%; background: linear-gradient(90deg, var(--yes), var(--somewhat)); transition: width 0.35s ease; }
   .verdict { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
   .verdict b { color: var(--text); }
+
+  .submit {
+    margin-top: 4px;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(94,234,212,0.18), rgba(94,234,212,0.05));
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .submit:hover { box-shadow: 0 0 14px rgba(94,234,212,0.35); }
+  .submit:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+  .hidden { display: none !important; }
+
+  .match-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .match-table th, .match-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  .match-table th { color: var(--muted); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+  .match-table td:nth-child(2), .match-table td:nth-child(3), .match-table th:nth-child(2), .match-table th:nth-child(3) { text-align: center; white-space: nowrap; font-weight: 700; }
+  .match-table td:nth-child(4), .match-table th:nth-child(4) { text-align: center; width: 40px; color: var(--yes); }
+  .match-table tr.diff { background: rgba(248,113,113,0.07); }
+  .match-table tr.diff td:nth-child(4) { color: var(--no); }
+  .match-table .yes { color: var(--yes); }
+  .match-table .somewhat { color: var(--somewhat); }
+  .match-table .no { color: var(--no); }
+  .match-table tfoot td { font-weight: 800; border-bottom: none; padding-top: 14px; }
+  .matchpct { font-size: 1.1rem; font-weight: 800; }
+
+  .done { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 10px; }
   .footer { margin-top: 14px; color: var(--muted); font-size: 0.78rem; text-align: center; }
 </style>
 </head>
@@ -116,10 +141,17 @@
   <div class="wrap">
     <header>
       <h1>Self-Match</h1>
-      <p class="sub">Student &amp; teacher — one self-evaluation each</p>
+      <p class="sub">Master first, then Jedi — each completes their own evaluation.</p>
     </header>
 
-    <div class="grid" id="grid"></div>
+    <div class="steps">
+      <span id="step-master" class="on">1 · Master</span>
+      <span id="step-jedi">2 · Jedi</span>
+      <span id="step-done">3 · Match</span>
+    </div>
+
+    <div id="panel-master"></div>
+    <div id="panel-jedi" class="hidden"></div>
 
     <p class="footer">Self-contained single file — shareable as a link.</p>
   </div>
@@ -127,51 +159,49 @@
 <script>
 (function () {
   const statements = [
-    { id: 'focus',   label: 'I was focused on my work' },
-    { id: 'task',    label: 'I stayed on task' },
+    { id: 'focus',    label: 'I was focused on my work' },
+    { id: 'task',     label: 'I stayed on task' },
     { id: 'distract', label: 'I did not engage with distractions' },
     { id: 'tangents', label: 'I keep my tangents to a minimum' },
   ];
-  const panels = [
-    { id: 'teacher', title: 'Teacher' },
-    { id: 'student', title: 'Student' },
-  ];
-  const grid = document.getElementById('grid');
 
   function valueToLabel(v) { return v === 0 ? 'Yes' : v === 1 ? 'Somewhat' : 'No'; }
 
-  function updateSummary(panel) {
-    const vals = statements.map(function (s) { return panel.state[s.id]; });
+  function computeScore(state) {
+    const vals = statements.map(function (s) { return state[s.id]; });
     const yes = vals.filter(function (v) { return v === 0; }).length;
     const somewhat = vals.filter(function (v) { return v === 1; }).length;
     const no = vals.filter(function (v) { return v === 2; }).length;
-    const score = yes * 1 + somewhat * 0.5;
-    panel.scoreEl.innerHTML = score.toFixed(1).replace(/\.0$/, '') + '<span class="unit"> / 4</span>';
-    panel.barFill.style.width = (score / 4 * 100) + '%';
-    let v;
-    if (score >= 3.5) v = 'Strong — on track.';
-    else if (score >= 2.5) v = 'Solid — a few gaps to close.';
-    else if (score >= 1.5) v = 'Needs work — talk through the “No” items.';
-    else v = 'Off track — regroup with the teacher.';
-    panel.verdict.innerHTML = '<b>' + yes + ' yes · ' + somewhat + ' somewhat · ' + no + ' no</b><br>' + v;
+    return { score: yes * 1 + somewhat * 0.5, yes: yes, somewhat: somewhat, no: no, values: vals.slice() };
   }
 
-  function build(cfg) {
-    const panel = { id: cfg.id, title: cfg.title, state: {} };
-    const el = document.createElement('section');
-    el.className = 'panel';
-    el.innerHTML =
-      '<div class="panel-head"><h2>' + cfg.title + '</h2><span class="tag">Self-evaluation</span></div>' +
-      '<div class="fields"></div>' +
-      '<div class="summary">' +
-        '<div class="score">—</div>' +
-        '<div class="bar"><div></div></div>' +
-        '<div class="verdict">Slide the four statements.</div>' +
-      '</div>';
-    const fields = el.querySelector('.fields');
-    panel.scoreEl = el.querySelector('.score');
-    panel.barFill = el.querySelector('.bar > div');
-    panel.verdict = el.querySelector('.verdict');
+  function verdictText(score) {
+    if (score >= 3.5) return 'Strong — on track.';
+    if (score >= 2.5) return 'Solid — a few gaps to close.';
+    if (score >= 1.5) return 'Needs work — talk through the “No” items.';
+    return 'Off track — regroup together.';
+  }
+
+  function buildPanel(mountId, title, tag, onSubmit) {
+    const mount = document.getElementById(mountId);
+    const state = {};
+    mount.innerHTML =
+      '<section class="panel">' +
+        '<div class="panel-head"><h2>' + title + '</h2><span class="tag">' + tag + '</span></div>' +
+        '<div class="fields"></div>' +
+        '<div class="summary">' +
+          '<div class="score">—</div>' +
+          '<div class="bar"><div></div></div>' +
+          '<div class="verdict">Slide the four statements.</div>' +
+        '</div>' +
+        '<button class="submit" type="button">Submit</button>' +
+      '</section>';
+
+    const fields = mount.querySelector('.fields');
+    const scoreEl = mount.querySelector('.score');
+    const barFill = mount.querySelector('.bar > div');
+    const verdict = mount.querySelector('.verdict');
+    const button = mount.querySelector('.submit');
 
     statements.forEach(function (s) {
       const field = document.createElement('div');
@@ -185,21 +215,87 @@
       const val = field.querySelector('.val');
       slider.addEventListener('input', function () {
         const v = Number(slider.value);
-        panel.state[s.id] = v;
+        state[s.id] = v;
         val.textContent = valueToLabel(v);
         field.dataset.state = v === 0 ? 'yes' : v === 1 ? 'somewhat' : 'no';
-        updateSummary(panel);
+        refresh();
       });
       fields.appendChild(field);
-      panel.state[s.id] = 1;
+      state[s.id] = 1;
     });
 
-    grid.appendChild(el);
-    updateSummary(panel);
-    return panel;
+    function refresh() {
+      const r = computeScore(state);
+      scoreEl.innerHTML = r.score.toFixed(1).replace(/\.0$/, '') + '<span class="unit"> / 4</span>';
+      barFill.style.width = (r.score / 4 * 100) + '%';
+      verdict.innerHTML = '<b>' + r.yes + ' yes · ' + r.somewhat + ' somewhat · ' + r.no + ' no</b><br>' + verdictText(r.score);
+    }
+
+    button.addEventListener('click', function () {
+      if (button.disabled) return;
+      button.disabled = true;
+      mount.querySelectorAll('input[type="range"]').forEach(function (i) { i.disabled = true; });
+      const r = computeScore(state);
+      onSubmit(r, mount);
+    });
+
+    refresh();
+    return { state: state };
   }
 
-  panels.forEach(build);
+  const results = {};
+
+  // Step 1: Master (teacher) submits first.
+  buildPanel('panel-master', 'Master', 'Teacher', function (r) {
+    results.master = r;
+    document.getElementById('step-master').classList.remove('on');
+    document.getElementById('step-jedi').classList.add('on');
+    document.getElementById('panel-jedi').classList.remove('hidden');
+    document.getElementById('panel-jedi').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Step 2: Jedi (student) submits after.
+  buildPanel('panel-jedi', 'Jedi', 'Student', function (r) {
+    results.jedi = r;
+    document.getElementById('step-jedi').classList.remove('on');
+    document.getElementById('step-done').classList.add('on');
+    document.querySelector('.done').textContent = '';
+    document.getElementById('panel-jedi').classList.add('hidden');
+    const el = document.createElement('section');
+    el.className = 'panel';
+    const mScore = results.master.score.toFixed(1).replace(/\.0$/, '');
+    const jScore = results.jedi.score.toFixed(1).replace(/\.0$/, '');
+    const match = Math.round((1 - Math.abs(results.master.score - results.jedi.score) / 4) * 100);
+    const ok = match >= 50;
+
+    const rows = statements.map(function (s, i) {
+      const m = results.master.values[i];
+      const j = results.jedi.values[i];
+      const agreed = m === j;
+      return '<tr' + (agreed ? '' : ' class="diff"') + '>' +
+        '<td>' + s.label + '</td>' +
+        '<td class="' + (m === 0 ? 'yes' : m === 1 ? 'somewhat' : 'no') + '">' + valueToLabel(m) + '</td>' +
+        '<td class="' + (j === 0 ? 'yes' : j === 1 ? 'somewhat' : 'no') + '">' + valueToLabel(j) + '</td>' +
+        '<td>' + (agreed ? '✓' : '—') + '</td></tr>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="panel-head"><h2>Self-Match result</h2><span class="tag">Done</span></div>' +
+      '<table class="match-table">' +
+        '<thead><tr><th>Statement</th><th>Master</th><th>Jedi</th><th></th></tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+        '<tfoot><tr><td>Total</td><td>' + mScore + '</td><td>' + jScore + '</td><td>' +
+          '<span class="matchpct" style="color:' + (ok ? 'var(--yes)' : 'var(--no)') + ';text-shadow:0 0 ' + (ok ? '14px rgba(52,211,153,0.6)' : '14px rgba(248,113,113,0.6)') + '">' + match + '%</span></td></tr></tfoot>' +
+      '</table>' +
+      '<div class="summary" style="border-top:none">' +
+        '<div class="verdict"><b>Master: ' + mScore + ' · Jedi: ' + jScore + '</b><br>' +
+          (ok ? 'In sync — you see the session the same way.' : 'Out of sync — compare the “—” rows together.') +
+          '<br>' + verdictText((results.master.score + results.jedi.score) / 2) + '</div>' +
+      '</div>';
+    document.getElementById('panel-master').after(el);
+  });
+
+  document.querySelector('.footer').insertAdjacentHTML('beforebegin', '<p class="done"></p>');
 })();
 </script>
 </body>
