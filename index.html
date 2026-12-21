@@ -135,6 +135,10 @@
 
   .done { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 10px; }
   .footer { margin-top: 14px; color: var(--muted); font-size: 0.78rem; text-align: center; }
+
+  /* Locked (submitted) panel: only the score + verdict remain, no sliders. */
+  .panel.locked .summary { padding-top: 4px; }
+  .panel.locked .panel-head .tag { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -180,6 +184,20 @@
     if (score >= 2.5) return 'Solid — a few gaps to close.';
     if (score >= 1.5) return 'Needs work — talk through the “No” items.';
     return 'Off track — regroup together.';
+  }
+
+  function lockPanel(mount, title, r) {
+    // Once submitted, the sliders and per-statement answers are removed so the
+    // other person can't scroll back and read them. Only the score + verdict remain.
+    mount.innerHTML =
+      '<section class="panel locked">' +
+        '<div class="panel-head"><h2>' + title + '</h2><span class="tag">Submitted</span></div>' +
+        '<div class="summary" style="border-top:none">' +
+          '<div class="score">' + r.score.toFixed(1).replace(/\.0$/, '') + '<span class="unit"> / 4</span></div>' +
+          '<div class="bar"><div style="width:' + (r.score / 4 * 100) + '%"></div></div>' +
+          '<div class="verdict"><b>' + r.yes + ' yes · ' + r.somewhat + ' somewhat · ' + r.no + ' no</b><br>' + verdictText(r.score) + '</div>' +
+        '</div>' +
+      '</section>';
   }
 
   function buildPanel(mountId, title, tag, onSubmit) {
@@ -234,8 +252,9 @@
     button.addEventListener('click', function () {
       if (button.disabled) return;
       button.disabled = true;
-      mount.querySelectorAll('input[type="range"]').forEach(function (i) { i.disabled = true; });
       const r = computeScore(state);
+      // Lock immediately: remove the sliders and answers before revealing anything else.
+      lockPanel(mount, title, r);
       onSubmit(r, mount);
     });
 
