@@ -187,15 +187,13 @@
   }
 
   function lockPanel(mount, title, r) {
-    // Once submitted, the sliders and per-statement answers are removed so the
-    // other person can't scroll back and read them. Only the score + verdict remain.
+    // Once submitted, the sliders and the score are removed entirely. The score is
+    // only revealed at the end during the comparison, so nothing here gives it away.
     mount.innerHTML =
       '<section class="panel locked">' +
         '<div class="panel-head"><h2>' + title + '</h2><span class="tag">Submitted</span></div>' +
         '<div class="summary" style="border-top:none">' +
-          '<div class="score">' + r.score.toFixed(1).replace(/\.0$/, '') + '<span class="unit"> / 4</span></div>' +
-          '<div class="bar"><div style="width:' + (r.score / 4 * 100) + '%"></div></div>' +
-          '<div class="verdict"><b>' + r.yes + ' yes · ' + r.somewhat + ' somewhat · ' + r.no + ' no</b><br>' + verdictText(r.score) + '</div>' +
+          '<div class="verdict">Score hidden until the comparison.</div>' +
         '</div>' +
       '</section>';
   }
